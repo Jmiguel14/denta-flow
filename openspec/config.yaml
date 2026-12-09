@@ -1,0 +1,18 @@
+schema: spec-driven
+
+# Project context
+context: |
+  DentaFlow: sistema multi-tenant de gestión para consultorios odontológicos.
+  Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4,
+  Supabase (Auth + Postgres con RLS), TanStack Query v5, React Hook Form + Zod.
+  Deploy previsto en Vercel.
+  Todos los datos son por organización (orgId): toda tabla debe aislarse con RLS.
+  Escribir todos los artefactos en español.
+
+rules:
+  proposal:
+    - Incluir siempre la sección "Fuera de alcance"
+    - Mantener la propuesta por debajo de 400 palabras
+  tasks:
+    - Dividir en tareas de máximo 2 horas
+    - Cada tarea debe poder verificarse (criterio de aceptación claro)
