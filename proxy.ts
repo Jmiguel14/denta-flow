@@ -30,6 +30,17 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
   const { pathname, search } = request.nextUrl;
 
+  // Invitados nuevos: no pueden entrar al dashboard hasta definir su contraseña.
+  const needsPassword =
+    Boolean(user?.user_metadata?.invited) && !user?.user_metadata?.password_set;
+  if (user && needsPassword && pathname.startsWith('/dashboard')) {
+    const setPasswordUrl = request.nextUrl.clone();
+    setPasswordUrl.pathname = '/auth/set-password';
+    setPasswordUrl.search = '';
+    setPasswordUrl.searchParams.set('next', `${pathname}${search}`);
+    return NextResponse.redirect(setPasswordUrl);
+  }
+
   if (!user && pathname.startsWith('/dashboard')) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/auth/login';
@@ -49,5 +60,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/auth/login', '/auth/register'],
+  matcher: ['/dashboard/:path*', '/auth/login', '/auth/register', '/auth/set-password'],
 };

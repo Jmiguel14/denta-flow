@@ -41,8 +41,12 @@ Ejecutar las migraciones **en este orden** en Supabase Console → SQL Editor:
 
 1. `supabase/migrations/001_init_schema.sql` (tablas, triggers, auditoría)
 2. `supabase/migrations/002_rls_policies.sql` (funciones de permiso y RLS)
+3. `supabase/migrations/003_create_organization.sql` (función `create_organization`)
+4. `supabase/migrations/004_accept_invitations.sql` (función `accept_pending_invitations`)
 
 Cada archivo se pega completo en el editor y se ejecuta con **Run**. No cambiar el orden: `002` depende de las tablas creadas en `001`.
+
+Para las invitaciones de equipo, en **Authentication → URL Configuration** agrega a Redirect URLs `http://localhost:3000/auth/confirm` (en producción, la URL equivalente). Sin esto, el enlace del correo no vuelve a la app.
 
 Para verificar, en Table Editor deben aparecer 12 tablas con RLS activo (candado verde).
 
