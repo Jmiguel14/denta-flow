@@ -9,5 +9,5 @@
 
 ## 3. Verificación
 - [x] 3.1 Migración 003 probada en Postgres 16 local: creación, permisos, nombre duplicado y aislamiento entre usuarios. Criterio: resultados esperados.
-- [ ] 3.2 Usuario aplica `003_create_organization.sql` en Supabase. Criterio: la función aparece en Database → Functions.
-- [ ] 3.3 Prueba manual con dos usuarios: no ven las orgs del otro. Criterio: confirmado en localhost.
+- [x] 3.2 Usuario aplica `003_create_organization.sql` en Supabase. Criterio: la función aparece en Database → Functions.
+- [x] 3.3 Prueba manual con dos usuarios: no ven las orgs del otro. Criterio: confirmado en localhost.

@@ -46,6 +46,9 @@ async function OrganizationShell({
           <Link href="/dashboard/organizations" className="text-sm underline">
             Cambiar consultorio
           </Link>
+          <Link href={`/dashboard/${org.id}/patients`} className="text-sm underline">
+            Pacientes
+          </Link>
           <Link href={`/dashboard/${org.id}/settings/users`} className="text-sm underline">
             Equipo
           </Link>

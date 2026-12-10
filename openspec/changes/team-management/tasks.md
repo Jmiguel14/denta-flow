@@ -18,11 +18,11 @@
 ## 4. Verificación
 - [x] 4.1 `npm run lint`, `tsc` y `npm run build` sin errores.
 - [x] 4.2 Migración 004 aplicada en Supabase y envío de correo funcionando con Resend.
-- [ ] 4.3 Prueba manual del flujo nuevo: invitado nuevo define contraseña, cierra sesión y vuelve a entrar con email y contraseña. Criterio: flujo completo.
-- [ ] 4.4 Prueba manual del caso de sesión abierta con otra cuenta. Criterio: aparece la pantalla de elección.
+- [x] 4.3 Prueba manual del flujo nuevo: invitado nuevo define contraseña, cierra sesión y vuelve a entrar con email y contraseña. Criterio: flujo completo.
+- [x] 4.4 Prueba manual del caso de sesión abierta con otra cuenta. Criterio: aparece la pantalla de elección.
 
 ## 5. Contraseña pendiente (corner case)
 - [x] 5.1 Marcar la cuenta invitada con `user_metadata.invited` y la contraseña definida con `password_set`. Criterio: flags presentes tras la invitación y tras definir contraseña.
 - [x] 5.2 `proxy.ts` redirige a `/auth/set-password` mientras no esté definida. Criterio: `/dashboard` no es accesible sin contraseña.
 - [x] 5.3 `/auth/set-password` no vuelve a pedir la contraseña si ya existe. Criterio: el enlace reabierto va al dashboard.
-- [ ] 5.4 Prueba manual: abrir el enlace, salir sin definir la contraseña, volver a abrirlo y confirmar que vuelve a pedirla. Criterio: no entra al dashboard sin contraseña.
+- [x] 5.4 Prueba manual: abrir el enlace, salir sin definir la contraseña, volver a abrirlo y confirmar que vuelve a pedirla. Criterio: no entra al dashboard sin contraseña.

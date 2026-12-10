@@ -46,7 +46,14 @@ Ejecutar las migraciones **en este orden** en Supabase Console → SQL Editor:
 
 Cada archivo se pega completo en el editor y se ejecuta con **Run**. No cambiar el orden: `002` depende de las tablas creadas en `001`.
 
-Para las invitaciones de equipo, en **Authentication → URL Configuration** agrega a Redirect URLs `http://localhost:3000/auth/confirm` (en producción, la URL equivalente). Sin esto, el enlace del correo no vuelve a la app.
+Para las invitaciones de equipo y el registro, en **Authentication → URL Configuration**:
+
+- **Site URL:** la URL de producción (`https://denta-flow-ashy.vercel.app`). Supabase la usa como destino de respaldo cuando una redirección no coincide con el allowlist, así que no debe quedar en localhost.
+- **Redirect URLs** (agregar, sin borrar las existentes):
+  - `http://localhost:3000/**`
+  - `https://denta-flow-ashy.vercel.app/**`
+
+Sin esto, el enlace del correo no vuelve a la app. En Vercel, la variable `NEXT_PUBLIC_APP_URL` debe valer la URL de producción para el ambiente Production. Cambios en variables `NEXT_PUBLIC_*` requieren un nuevo deploy.
 
 Para verificar, en Table Editor deben aparecer 12 tablas con RLS activo (candado verde).
 
