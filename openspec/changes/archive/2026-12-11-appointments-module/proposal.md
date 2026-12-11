@@ -1,7 +1,7 @@
-## Por qué
+## Why
 La agenda es el centro operativo del consultorio.
 
-## Qué cambia
+## What Changes
 - Calendario semanal y diario en `app/dashboard/[orgId]/appointments`.
 - Crear, editar y cambiar estado: `scheduled`, `confirmed`, `completed`, `cancelled`, `no_show`.
 - Detección de solapamientos antes de guardar.

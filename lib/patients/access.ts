@@ -4,6 +4,7 @@ export type Membership = {
   userId: string;
   canEditPatients: boolean;
   canManageUsers: boolean;
+  canViewFinancial: boolean;
 };
 
 // Devuelve la membresía del usuario actual en el consultorio, o null si no es miembro.
@@ -16,7 +17,7 @@ export async function getMembership(supabase: SupabaseClient, orgId: string): Pr
 
   const { data } = await supabase
     .from('organization_users')
-    .select('can_edit_patients, can_manage_users')
+    .select('can_edit_patients, can_manage_users, can_view_financial')
     .eq('organization_id', orgId)
     .eq('user_id', user.id)
     .maybeSingle();
@@ -26,5 +27,6 @@ export async function getMembership(supabase: SupabaseClient, orgId: string): Pr
     userId: user.id,
     canEditPatients: data.can_edit_patients,
     canManageUsers: data.can_manage_users,
+    canViewFinancial: data.can_view_financial,
   };
 }

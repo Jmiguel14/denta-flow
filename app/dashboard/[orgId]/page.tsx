@@ -1,10 +1,21 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import { UserRound, Users, ChevronRight } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 
 // Inicio del consultorio. Citas y finanzas se agregan en sus propios cambios.
-export default async function OrganizationHome({ params }: PageProps<'/dashboard/[orgId]'>) {
+export default function OrganizationHome(props: PageProps<'/dashboard/[orgId]'>) {
+  return (
+    <Suspense fallback={<p className="p-6 text-sm text-muted">Cargando…</p>}>
+      <OrganizationHomeContent {...props} />
+    </Suspense>
+  );
+}
+
+async function OrganizationHomeContent({ params }: PageProps<'/dashboard/[orgId]'>) {
+  await connection();
   const { orgId } = await params;
   const shortcuts = [
     { href: `/dashboard/${orgId}/patients`, title: 'Pacientes', text: 'Buscar, registrar y dar seguimiento', Icon: UserRound },

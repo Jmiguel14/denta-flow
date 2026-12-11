@@ -1,7 +1,7 @@
-## Por qué
+## Why
 El consultorio necesita cobrar tratamientos, registrar pagos y ver lo facturado frente a lo cobrado.
 
-## Qué cambia
+## What Changes
 - Catálogo de servicios por org (`services_catalog`).
 - Factura con servicios (JSONB), descuento y total, numerada por organización.
 - Pagos parciales o totales con validación de saldo.

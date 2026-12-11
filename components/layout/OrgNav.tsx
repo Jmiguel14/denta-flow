@@ -7,14 +7,13 @@ import { cn } from '@/lib/utils';
 
 type Item = { label: string; href: string; Icon: typeof Home; match: string; enabled: boolean };
 
-// Citas y finanzas se activan cuando existan sus módulos.
 function items(orgId: string): Item[] {
   const base = `/dashboard/${orgId}`;
   return [
     { label: 'Inicio', href: base, Icon: Home, match: base, enabled: true },
     { label: 'Pacientes', href: `${base}/patients`, Icon: UserRound, match: `${base}/patients`, enabled: true },
-    { label: 'Citas', href: `${base}/appointments`, Icon: CalendarDays, match: `${base}/appointments`, enabled: false },
-    { label: 'Finanzas', href: `${base}/invoices`, Icon: Wallet, match: `${base}/invoices`, enabled: false },
+    { label: 'Citas', href: `${base}/appointments`, Icon: CalendarDays, match: `${base}/appointments`, enabled: true },
+    { label: 'Finanzas', href: `${base}/invoices`, Icon: Wallet, match: `${base}/invoices`, enabled: true },
     { label: 'Equipo', href: `${base}/settings/users`, Icon: Users, match: `${base}/settings`, enabled: true },
   ];
 }
