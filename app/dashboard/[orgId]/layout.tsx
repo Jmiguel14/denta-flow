@@ -4,6 +4,8 @@ import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { SignOutButton } from '@/components/layout/SignOutButton';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { OrgNav } from '@/components/layout/OrgNav';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -11,7 +13,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // RLS hace que la consulta devuelva vacío si no es miembro.
 export default function OrganizationLayout({ children, params }: LayoutProps<'/dashboard/[orgId]'>) {
   return (
-    <Suspense fallback={<p className="p-6">Cargando…</p>}>
+    <Suspense fallback={<div className="p-6 text-sm text-muted">Cargando…</div>}>
       <OrganizationShell params={params as Promise<{ orgId: string }>}>{children}</OrganizationShell>
     </Suspense>
   );
@@ -39,23 +41,48 @@ async function OrganizationShell({
   if (!org) redirect('/dashboard/organizations');
 
   return (
-    <div className="min-h-screen">
-      <header className="flex items-center justify-between gap-4 border-b border-zinc-200 px-6 py-4">
-        <div className="flex items-center gap-4">
-          <span className="font-semibold">{org.name}</span>
-          <Link href="/dashboard/organizations" className="text-sm underline">
+    <div className="flex min-h-dvh">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-surface md:flex">
+        <div className="flex h-16 items-center gap-2.5 border-b border-border px-5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-brand-fg">D</span>
+          <span className="font-semibold text-fg">DentaFlow</span>
+        </div>
+        <OrgNav orgId={org.id} variant="sidebar" />
+        <div className="mt-auto flex flex-col gap-3 border-t border-border p-3">
+          <Link href="/dashboard/organizations" className="rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg">
             Cambiar consultorio
           </Link>
-          <Link href={`/dashboard/${org.id}/patients`} className="text-sm underline">
-            Pacientes
-          </Link>
-          <Link href={`/dashboard/${org.id}/settings/users`} className="text-sm underline">
-            Equipo
-          </Link>
+          <ThemeToggle />
         </div>
-        <SignOutButton />
-      </header>
-      {children}
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header
+          className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur md:px-8"
+          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+        >
+          <div className="flex h-16 min-w-0 items-center gap-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-sm font-bold text-brand-fg md:hidden">D</span>
+            <div className="min-w-0">
+              <p className="truncate text-xs text-muted md:hidden">DentaFlow</p>
+              <p className="truncate font-semibold text-fg">{org.name}</p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="md:hidden">
+              <ThemeToggle />
+            </div>
+            <Link href="/dashboard/organizations" className="hidden rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg sm:inline-flex md:hidden">
+              Cambiar
+            </Link>
+            <SignOutButton />
+          </div>
+        </header>
+
+        <main className="flex-1 pb-28 md:pb-10">{children}</main>
+      </div>
+
+      <OrgNav orgId={org.id} variant="bottom" />
     </div>
   );
 }

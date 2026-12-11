@@ -1,16 +1,20 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { inviteMember, updateMember, removeMember, cancelInvitation } from './actions';
+import { InviteMemberForm } from '@/components/forms/InviteMemberForm';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { Badge } from '@/components/ui/badge';
+import { SubmitButton } from '@/components/ui/submit-button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Field } from '@/components/ui/field';
+import { Select } from '@/components/ui/input';
+import { Toast } from '@/components/ui/toast';
+import { ROLES } from '@/lib/roles/defaults';
 
-const ROLES = [
-  { value: 'admin', label: 'Administrador' },
-  { value: 'dentist', label: 'Odontólogo' },
-  { value: 'assistant', label: 'Asistente' },
-] as const;
+
 
 export default function TeamPage(props: PageProps<'/dashboard/[orgId]/settings/users'>) {
   return (
@@ -23,7 +27,7 @@ export default function TeamPage(props: PageProps<'/dashboard/[orgId]/settings/u
 async function TeamContent({ params, searchParams }: PageProps<'/dashboard/[orgId]/settings/users'>) {
   await connection();
   const { orgId } = await params;
-  const { error: errorMessage } = await searchParams;
+  const { error: errorMessage, notice } = await searchParams;
 
   const supabase = await createClient();
   const {
@@ -73,57 +77,73 @@ async function TeamContent({ params, searchParams }: PageProps<'/dashboard/[orgI
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-6">
-      <header className="flex flex-col gap-2">
-        <Link href={`/dashboard/${orgId}`} className="text-sm underline">← Volver al consultorio</Link>
-        <h1 className="text-2xl font-semibold">Equipo de {org.name}</h1>
-      </header>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-8">
+      <PageHeader title="Equipo" subtitle={`Miembros e invitaciones de ${org.name}`} />
 
-      {errorMessage && (
-        <p className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm" role="status">
-          {errorMessage}
-        </p>
-      )}
+      {notice && <Toast tone="success">{notice}</Toast>}
+      {errorMessage && <Toast tone="error">{errorMessage}</Toast>}
 
       {!canManage && (
-        <p className="text-zinc-700">Solo los administradores pueden cambiar el equipo.</p>
+        <Toast tone="info">Solo los administradores pueden cambiar el equipo. Puedes ver a los miembros.</Toast>
       )}
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold">Miembros</h2>
-        <ul className="flex flex-col gap-4">
+      <section className="flex flex-col gap-3" aria-labelledby="members-title">
+        <h2 id="members-title" className="text-lg font-semibold text-fg">Miembros</h2>
+        <ul className="flex flex-col gap-3">
           {(members ?? []).map((m) => {
             const isOwner = m.user_id === org.owner_id;
             const email = emailById.get(m.user_id) ?? '';
+            const roleLabel = ROLES.find((r) => r.value === m.role)?.label ?? m.role;
+            const editable = canManage && !isOwner;
             return (
-              <li key={m.user_id} className="rounded border border-zinc-300 p-4">
-                <p className="font-medium">{email} {isOwner && <span className="text-sm text-zinc-600">(dueño)</span>}</p>
-                {canManage && !isOwner ? (
-                  <>
-                    <form action={updateMember.bind(null, orgId, m.user_id)} className="mt-3 flex flex-col gap-3">
-                      <select name="role" defaultValue={m.role} className="rounded border border-zinc-300 px-3 py-2">
-                        {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-                      </select>
-                      <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" name="can_manage_users" defaultChecked={m.can_manage_users} /> Administrar usuarios
-                      </label>
-                      <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" name="can_view_financial" defaultChecked={m.can_view_financial} /> Ver finanzas
-                      </label>
-                      <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" name="can_edit_patients" defaultChecked={m.can_edit_patients} /> Editar pacientes
-                      </label>
-                      <button type="submit" className="w-fit rounded bg-zinc-900 px-4 py-2 text-white">Guardar permisos</button>
-                    </form>
-                    <form action={removeMember.bind(null, orgId, m.user_id)} className="mt-2">
-                      <button type="submit" className="text-sm text-red-600 underline">Retirar del consultorio</button>
-                    </form>
-                  </>
-                ) : (
-                  <p className="mt-1 text-sm text-zinc-600">
-                    {ROLES.find((r) => r.value === m.role)?.label ?? m.role}
-                  </p>
-                )}
+              <li key={m.user_id}>
+                <Card>
+                  <CardContent className="flex flex-col gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">
+                          {email.charAt(0).toUpperCase() || '?'}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-fg">{email}</p>
+                          <p className="text-sm text-muted">{roleLabel}</p>
+                        </div>
+                      </div>
+                      {isOwner && <Badge tone="brand">Dueño</Badge>}
+                    </div>
+
+                    {editable && (
+                      <div className="flex flex-col gap-4 border-t border-border pt-4">
+                        <form action={updateMember.bind(null, orgId, m.user_id)} className="flex flex-col gap-4">
+                          <Field label="Rol" htmlFor={`role-${m.user_id}`}>
+                            <Select id={`role-${m.user_id}`} name="role" defaultValue={m.role}>
+                              {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+                            </Select>
+                          </Field>
+                          <PermissionCheckboxes
+                            defaults={{
+                              can_manage_users: m.can_manage_users,
+                              can_view_financial: m.can_view_financial,
+                              can_edit_patients: m.can_edit_patients,
+                            }}
+                          />
+                          <SubmitButton pendingLabel="Guardando…" className="w-full sm:w-fit">Guardar permisos</SubmitButton>
+                        </form>
+                        <form action={removeMember.bind(null, orgId, m.user_id)}>
+                          <SubmitButton pendingLabel="Retirando…" variant="danger" className="w-full sm:w-auto">Retirar del consultorio</SubmitButton>
+                        </form>
+                      </div>
+                    )}
+
+                    {!editable && (
+                      <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+                        {m.can_manage_users && <Badge tone="brand">Administra usuarios</Badge>}
+                        {m.can_view_financial && <Badge tone="brand">Ve finanzas</Badge>}
+                        {m.can_edit_patients && <Badge tone="brand">Edita pacientes</Badge>}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
               </li>
             );
           })}
@@ -132,17 +152,20 @@ async function TeamContent({ params, searchParams }: PageProps<'/dashboard/[orgI
 
       {canManage && (
         <>
-          <section className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold">Invitaciones pendientes</h2>
+          <section className="flex flex-col gap-3" aria-labelledby="pending-title">
+            <h2 id="pending-title" className="text-lg font-semibold text-fg">Invitaciones pendientes</h2>
             {(pending ?? []).length === 0 ? (
-              <p className="text-zinc-700">No hay invitaciones pendientes.</p>
+              <p className="text-sm text-muted">No hay invitaciones pendientes.</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {(pending ?? []).map((inv) => (
-                  <li key={inv.id} className="flex items-center justify-between rounded border border-zinc-300 px-4 py-2">
-                    <span>{inv.email} · {ROLES.find((r) => r.value === inv.role)?.label}</span>
+                  <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-soft">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-fg">{inv.email}</p>
+                      <p className="text-sm text-muted">{ROLES.find((r) => r.value === inv.role)?.label}</p>
+                    </div>
                     <form action={cancelInvitation.bind(null, orgId, inv.id)}>
-                      <button type="submit" className="text-sm text-red-600 underline">Cancelar</button>
+                      <SubmitButton pendingLabel="Cancelando…" variant="ghost" size="md" className="text-danger hover:text-danger">Cancelar</SubmitButton>
                     </form>
                   </li>
                 ))}
@@ -150,27 +173,41 @@ async function TeamContent({ params, searchParams }: PageProps<'/dashboard/[orgI
             )}
           </section>
 
-          <section className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold">Invitar miembro</h2>
-            <form action={inviteMember.bind(null, orgId)} className="flex flex-col gap-3">
-              <input name="email" type="email" required placeholder="email@ejemplo.com" className="rounded border border-zinc-300 px-3 py-2" />
-              <select name="role" defaultValue="assistant" className="rounded border border-zinc-300 px-3 py-2">
-                {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-              </select>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="can_manage_users" /> Administrar usuarios
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="can_view_financial" /> Ver finanzas
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="can_edit_patients" defaultChecked /> Editar pacientes
-              </label>
-              <button type="submit" className="w-fit rounded bg-zinc-900 px-4 py-2 text-white">Enviar invitación</button>
-            </form>
-          </section>
+          <Card>
+            <CardHeader>
+              <h2 className="text-lg font-semibold text-fg">Invitar miembro</h2>
+              <p className="text-sm text-muted">Enviaremos un correo con el enlace para unirse.</p>
+            </CardHeader>
+            <CardContent>
+              <InviteMemberForm action={inviteMember.bind(null, orgId)} />
+            </CardContent>
+          </Card>
         </>
       )}
-    </main>
+    </div>
+  );
+}
+
+// Casillas de permisos: se marcan con el color de marca.
+function PermissionCheckboxes({
+  defaults,
+}: {
+  defaults: { can_manage_users: boolean; can_view_financial: boolean; can_edit_patients: boolean };
+}) {
+  const items: { name: keyof typeof defaults; label: string }[] = [
+    { name: 'can_manage_users', label: 'Administrar usuarios' },
+    { name: 'can_view_financial', label: 'Ver finanzas' },
+    { name: 'can_edit_patients', label: 'Editar pacientes' },
+  ];
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-1 text-sm font-medium text-fg">Permisos</legend>
+      {items.map(({ name, label }) => (
+        <label key={name} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-fg">
+          <input type="checkbox" name={name} defaultChecked={defaults[name]} className="h-5 w-5 accent-[var(--brand)]" />
+          {label}
+        </label>
+      ))}
+    </fieldset>
   );
 }

@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getMembership } from '@/lib/patients/access';
 import { PatientForm } from '@/components/forms/PatientForm';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { EmptyState } from '@/components/ui/empty-state';
 import { UUID_RE, type PatientInput } from '@/lib/patients/schema';
 
 export default function EditPatientPage(props: PageProps<'/dashboard/[orgId]/patients/[patientId]/edit'>) {
@@ -25,9 +27,9 @@ async function EditPatientContent({ params }: PageProps<'/dashboard/[orgId]/pati
 
   if (!membership.canEditPatients) {
     return (
-      <main className="mx-auto w-full max-w-3xl p-6">
-        <p className="text-zinc-700">No tienes permiso para editar pacientes en este consultorio.</p>
-      </main>
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+        <EmptyState title="Sin permiso para editar" description="Pide a un administrador que te permita editar pacientes en este consultorio." />
+      </div>
     );
   }
 
@@ -57,9 +59,9 @@ async function EditPatientContent({ params }: PageProps<'/dashboard/[orgId]/pati
   };
 
   return (
-    <main className="mx-auto w-full max-w-3xl p-6">
-      <h1 className="mb-4 text-xl font-semibold">Editar paciente</h1>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+      <PageHeader title="Editar paciente" subtitle="Los cambios se guardan en el expediente del paciente." />
       <PatientForm orgId={orgId} patientId={patientId} defaultValues={values} />
-    </main>
+    </div>
   );
 }

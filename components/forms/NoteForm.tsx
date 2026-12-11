@@ -1,20 +1,26 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { addHistoryNote } from '@/app/dashboard/[orgId]/patients/actions';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/input';
+import { Toast } from '@/components/ui/toast';
 
 export function NoteForm({ orgId, patientId }: { orgId: string; patientId: string }) {
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
 
   function onSubmit(formData: FormData) {
     const description = String(formData.get('description') ?? '');
+    setNotice(null);
     startTransition(async () => {
       const result = await addHistoryNote(orgId, patientId, { description });
       if (result.ok) {
         setError(null);
-        // El formulario se limpia por el reset del formulario nativo al enviar.
-        (document.getElementById('note-form') as HTMLFormElement | null)?.reset();
+        setNotice('Nota agregada');
+        formRef.current?.reset();
       } else {
         setError(result.error);
       }
@@ -22,21 +28,14 @@ export function NoteForm({ orgId, patientId }: { orgId: string; patientId: strin
   }
 
   return (
-    <form id="note-form" action={onSubmit} className="flex flex-col gap-2">
-      <textarea
-        name="description"
-        rows={2}
-        placeholder="Escribe una nota para el historial"
-        className="rounded border border-zinc-300 px-3 py-2"
-      />
-      {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
-      >
+    <form ref={formRef} action={onSubmit} className="flex flex-col gap-3">
+      <label htmlFor="note" className="text-sm font-medium text-fg">Nueva nota</label>
+      <Textarea id="note" name="description" rows={2} placeholder="Escribe una nota para el historial" />
+      {error && <Toast tone="error">{error}</Toast>}
+      {notice && !error && <Toast tone="success">{notice}</Toast>}
+      <Button type="submit" disabled={pending} aria-busy={pending} className="w-full sm:w-fit">
         {pending ? 'Guardando…' : 'Agregar nota'}
-      </button>
+      </Button>
     </form>
   );
 }

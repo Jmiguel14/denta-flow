@@ -1,5 +1,8 @@
 'use client';
 
+import { AuthShell } from '@/components/layout/AuthShell';
+import { Button } from '@/components/ui/button';
+
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { safeNextPath } from '@/lib/auth/redirect';
@@ -78,32 +81,33 @@ export default function ConfirmPage() {
   };
 
   if (failed) {
-    return <p className="p-6">No se pudo iniciar sesión con el enlace. Pide una nueva invitación.</p>;
+    return (
+      <AuthShell title="No pudimos abrir tu acceso" subtitle="El enlace no funcionó.">
+        <p className="text-sm text-muted">Pide una nueva invitación a quien administra el consultorio.</p>
+      </AuthShell>
+    );
   }
 
   if (conflict) {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center gap-6 p-6">
-        <h1 className="text-xl font-semibold">Ya tienes una sesión abierta</h1>
-        <p className="text-zinc-700">
-          Estás conectado como <strong>{conflict.current}</strong>, pero la invitación es para{' '}
-          <strong>{conflict.invited}</strong>.
-        </p>
-        <button onClick={switchAccount} className="rounded bg-zinc-900 px-4 py-2 text-white">
-          Entrar con {conflict.invited}
-        </button>
-        <button
-          onClick={() => window.location.replace('/dashboard')}
-          className="rounded border border-zinc-300 px-4 py-2"
-        >
-          Seguir con {conflict.current}
-        </button>
-        <p className="text-sm text-zinc-600">
-          Si sigues con {conflict.current}, la invitación queda pendiente para {conflict.invited}.
-        </p>
-      </main>
+      <AuthShell title="Ya tienes una sesión abierta" subtitle={`Estás conectado como ${conflict.current}.`}>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-muted">
+            La invitación es para <strong className="font-semibold text-fg">{conflict.invited}</strong>. Elige con qué cuenta continuar.
+          </p>
+          <Button onClick={switchAccount} className="w-full">
+            Entrar con {conflict.invited}
+          </Button>
+          <Button variant="secondary" onClick={() => window.location.replace('/dashboard')} className="w-full">
+            Seguir con {conflict.current}
+          </Button>
+          <p className="text-xs text-muted">
+            Si sigues con {conflict.current}, la invitación queda pendiente para {conflict.invited}.
+          </p>
+        </div>
+      </AuthShell>
     );
   }
 
-  return <p className="p-6">Confirmando tu acceso…</p>;
+  return <p className="p-6 text-sm text-muted">Confirmando tu acceso…</p>;
 }

@@ -6,6 +6,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { createClient } from '@/lib/supabase/client';
 import { safeNextPath } from '@/lib/auth/redirect';
 import { setPasswordSchema, type SetPasswordInput } from '@/lib/auth/schemas';
+import { AuthShell } from '@/components/layout/AuthShell';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Toast } from '@/components/ui/toast';
 
 // Un invitado entra por el enlace del correo sin contraseña: aquí la define.
 export default function SetPasswordPage() {
@@ -47,28 +52,24 @@ export default function SetPasswordPage() {
     window.location.replace(next);
   };
 
-  if (!checked) return <p className="p-6">Cargando…</p>;
+  if (!checked) {
+    return <p className="p-6 text-sm text-muted">Cargando…</p>;
+  }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center gap-6 p-6">
-      <h1 className="text-2xl font-semibold">Crea tu contraseña</h1>
-      <p className="text-zinc-700">Así podrás iniciar sesión después con tu email.</p>
+    <AuthShell title="Crea tu contraseña" subtitle="Así podrás iniciar sesión después con tu email.">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="password" className="text-sm font-medium">Contraseña</label>
-          <input id="password" type="password" autoComplete="new-password" className="rounded border border-zinc-300 px-3 py-2" {...register('password')} />
-          {errors.password && <p className="text-sm text-red-600">{errors.password.message}</p>}
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="confirmPassword" className="text-sm font-medium">Confirmar contraseña</label>
-          <input id="confirmPassword" type="password" autoComplete="new-password" className="rounded border border-zinc-300 px-3 py-2" {...register('confirmPassword')} />
-          {errors.confirmPassword && <p className="text-sm text-red-600">{errors.confirmPassword.message}</p>}
-        </div>
-        {serverError && <p className="text-sm text-red-600" role="alert">{serverError}</p>}
-        <button type="submit" disabled={isSubmitting} className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50">
+        <Field label="Contraseña" htmlFor="password" error={errors.password?.message}>
+          <Input id="password" type="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register('password')} />
+        </Field>
+        <Field label="Confirmar contraseña" htmlFor="confirmPassword" error={errors.confirmPassword?.message}>
+          <Input id="confirmPassword" type="password" autoComplete="new-password" aria-invalid={!!errors.confirmPassword} {...register('confirmPassword')} />
+        </Field>
+        {serverError && <Toast tone="error">{serverError}</Toast>}
+        <Button type="submit" disabled={isSubmitting} className="mt-1 w-full">
           {isSubmitting ? 'Guardando…' : 'Guardar contraseña'}
-        </button>
+        </Button>
       </form>
-    </main>
+    </AuthShell>
   );
 }

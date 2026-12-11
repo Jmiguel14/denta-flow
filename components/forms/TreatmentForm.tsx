@@ -1,20 +1,22 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createTreatment, updateTreatment } from '@/app/dashboard/[orgId]/patients/actions';
 import { treatmentSchema, type TreatmentData, type TreatmentInput } from '@/lib/patients/schema';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input, Select, Textarea } from '@/components/ui/input';
+import { Toast } from '@/components/ui/toast';
 
 type Props = {
   orgId: string;
   patientId: string;
   treatmentId?: string;
   defaultValues?: TreatmentInput;
-  onDone?: () => void;
 };
-
-const inputClass = 'rounded border border-zinc-300 px-3 py-2 w-full';
 
 const STATUS_LABELS: Record<TreatmentInput['status'], string> = {
   planned: 'Planeado',
@@ -23,13 +25,15 @@ const STATUS_LABELS: Record<TreatmentInput['status'], string> = {
   cancelled: 'Cancelado',
 };
 
-export function TreatmentForm({ orgId, patientId, treatmentId, defaultValues, onDone }: Props) {
+export function TreatmentForm({ orgId, patientId, treatmentId, defaultValues }: Props) {
   const router = useRouter();
+  const [notice, setNotice] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     getValues,
     setError,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<TreatmentInput, unknown, TreatmentData>({
     resolver: zodResolver(treatmentSchema),
@@ -43,6 +47,7 @@ export function TreatmentForm({ orgId, patientId, treatmentId, defaultValues, on
 
   // Se envían los valores crudos: el servidor vuelve a validarlos y transformarlos.
   async function onSubmit() {
+    setNotice(null);
     const values = getValues();
     const result = treatmentId
       ? await updateTreatment(orgId, patientId, treatmentId, values)
@@ -52,55 +57,37 @@ export function TreatmentForm({ orgId, patientId, treatmentId, defaultValues, on
       setError('root', { message: result.error });
       return;
     }
-    onDone?.();
+    setNotice(treatmentId ? 'Tratamiento guardado' : 'Tratamiento creado');
+    if (!treatmentId) reset();
     router.refresh();
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate>
-      <label className="flex flex-col gap-1 text-sm font-medium sm:col-span-2">
-        Diagnóstico *
-        <input className={inputClass} {...register('diagnosis')} />
-        {errors.diagnosis && <span className="font-normal text-red-600">{errors.diagnosis.message}</span>}
-      </label>
-      <label className="flex flex-col gap-1 text-sm font-medium sm:col-span-2">
-        Plan de tratamiento *
-        <textarea rows={3} className={inputClass} {...register('treatment_plan')} />
-        {errors.treatment_plan && (
-          <span className="font-normal text-red-600">{errors.treatment_plan.message}</span>
-        )}
-      </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Sesiones estimadas *
-        <input className={inputClass} inputMode="numeric" {...register('estimated_sessions')} />
-        {errors.estimated_sessions && (
-          <span className="font-normal text-red-600">{errors.estimated_sessions.message}</span>
-        )}
-      </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Estado
-        <select className={inputClass} {...register('status')}>
+    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2" noValidate>
+      <Field label="Diagnóstico" htmlFor={`dx-${treatmentId ?? 'new'}`} required className="sm:col-span-2" error={errors.diagnosis?.message}>
+        <Input id={`dx-${treatmentId ?? 'new'}`} aria-invalid={!!errors.diagnosis} {...register('diagnosis')} />
+      </Field>
+      <Field label="Plan de tratamiento" htmlFor={`plan-${treatmentId ?? 'new'}`} required className="sm:col-span-2" error={errors.treatment_plan?.message}>
+        <Textarea id={`plan-${treatmentId ?? 'new'}`} rows={3} aria-invalid={!!errors.treatment_plan} {...register('treatment_plan')} />
+      </Field>
+      <Field label="Sesiones estimadas" htmlFor={`ses-${treatmentId ?? 'new'}`} required error={errors.estimated_sessions?.message}>
+        <Input id={`ses-${treatmentId ?? 'new'}`} inputMode="numeric" aria-invalid={!!errors.estimated_sessions} {...register('estimated_sessions')} />
+      </Field>
+      <Field label="Estado" htmlFor={`st-${treatmentId ?? 'new'}`}>
+        <Select id={`st-${treatmentId ?? 'new'}`} {...register('status')}>
           {Object.entries(STATUS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>{label}</option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </Field>
 
-      {errors.root && <p className="text-sm text-red-600 sm:col-span-2" role="alert">{errors.root.message}</p>}
+      {errors.root && <Toast tone="error" className="sm:col-span-2">{errors.root.message}</Toast>}
+      {notice && <Toast tone="success" className="sm:col-span-2">{notice}</Toast>}
 
-      <div className="flex gap-2 sm:col-span-2">
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
-        >
+      <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row sm:justify-end">
+        <Button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className="w-full sm:w-auto">
           {isSubmitting ? 'Guardando…' : treatmentId ? 'Guardar tratamiento' : 'Crear tratamiento'}
-        </button>
-        {onDone && (
-          <button type="button" onClick={onDone} className="rounded border border-zinc-300 px-4 py-2">
-            Cancelar
-          </button>
-        )}
+        </Button>
       </div>
     </form>
   );

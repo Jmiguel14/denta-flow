@@ -2,6 +2,10 @@
 
 import { useActionState } from 'react';
 import { createOrganization, type CreateOrganizationState } from '@/app/dashboard/actions';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Toast } from '@/components/ui/toast';
 
 const initialState: CreateOrganizationState = {};
 
@@ -9,24 +13,14 @@ export function CreateOrganizationForm() {
   const [state, formAction, pending] = useActionState(createOrganization, initialState);
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
-      <label htmlFor="org-name" className="text-sm font-medium">Nombre del consultorio</label>
-      <input
-        id="org-name"
-        name="name"
-        type="text"
-        required
-        minLength={2}
-        className="rounded border border-zinc-300 px-3 py-2"
-      />
-      {state.error && <p className="text-sm text-red-600" role="alert">{state.error}</p>}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
-      >
+    <form action={formAction} className="flex flex-col gap-4">
+      <Field label="Nombre del consultorio" htmlFor="org-name" required>
+        <Input id="org-name" name="name" type="text" required minLength={2} placeholder="Ej. Clínica Dental Centro" />
+      </Field>
+      {state.error && <Toast tone="error">{state.error}</Toast>}
+      <Button type="submit" disabled={pending} className="w-full sm:w-fit">
         {pending ? 'Creando…' : 'Crear consultorio'}
-      </button>
+      </Button>
     </form>
   );
 }

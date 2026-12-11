@@ -7,6 +7,18 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '@/hooks/useAuth';
 import { registerSchema, type RegisterInput } from '@/lib/auth/schemas';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Toast } from '@/components/ui/toast';
+
+const FIELDS: { name: keyof RegisterInput; label: string; type?: string; autoComplete?: string }[] = [
+  { name: 'fullName', label: 'Tu nombre', autoComplete: 'name' },
+  { name: 'organizationName', label: 'Nombre del consultorio' },
+  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
+  { name: 'password', label: 'Contraseña', type: 'password', autoComplete: 'new-password' },
+  { name: 'confirmPassword', label: 'Confirmar contraseña', type: 'password', autoComplete: 'new-password' },
+];
 
 export function RegisterForm() {
   const router = useRouter();
@@ -46,50 +58,26 @@ export function RegisterForm() {
   };
 
   if (checkEmail) {
-    return (
-      <p className="text-sm text-zinc-700" role="status">
-        Te enviamos un correo para confirmar tu cuenta. Revísalo para continuar.
-      </p>
-    );
+    return <Toast tone="success">Te enviamos un correo para confirmar tu cuenta. Revísalo para continuar.</Toast>;
   }
-
-  const field = (id: string, label: string, type = 'text', autoComplete?: string) => (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">{label}</label>
-      <input
-        id={id}
-        type={type}
-        autoComplete={autoComplete}
-        className="rounded border border-zinc-300 px-3 py-2"
-        {...register(id as keyof RegisterInput)}
-      />
-      {errors[id as keyof RegisterInput] && (
-        <p className="text-sm text-red-600">{errors[id as keyof RegisterInput]?.message}</p>
-      )}
-    </div>
-  );
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      {field('fullName', 'Tu nombre', 'text', 'name')}
-      {field('organizationName', 'Nombre del consultorio')}
-      {field('email', 'Email', 'email', 'email')}
-      {field('password', 'Contraseña', 'password', 'new-password')}
-      {field('confirmPassword', 'Confirmar contraseña', 'password', 'new-password')}
+      {FIELDS.map(({ name, label, type, autoComplete }) => (
+        <Field key={name} label={label} htmlFor={name} error={errors[name]?.message}>
+          <Input id={name} type={type ?? 'text'} autoComplete={autoComplete} aria-invalid={!!errors[name]} {...register(name)} />
+        </Field>
+      ))}
 
-      {serverError && <p className="text-sm text-red-600" role="alert">{serverError}</p>}
+      {serverError && <Toast tone="error">{serverError}</Toast>}
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
-      >
+      <Button type="submit" disabled={isSubmitting} className="mt-1 w-full">
         {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
-      </button>
+      </Button>
 
-      <p className="text-sm text-zinc-600">
+      <p className="text-center text-sm text-muted">
         ¿Ya tienes cuenta?{' '}
-        <Link href="/auth/login" className="underline">Inicia sesión</Link>
+        <Link href="/auth/login" className="font-medium text-brand underline-offset-4 hover:underline">Inicia sesión</Link>
       </p>
     </form>
   );

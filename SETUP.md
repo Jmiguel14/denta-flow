@@ -4,7 +4,7 @@ Sistema de gestión multi-tenant para consultorios odontológicos.
 
 ## Requisitos
 
-- Node.js v20+ (ver .nvmrc)
+- Node.js v22+ (ver .nvmrc)
 - npm 10+
 - Cuenta en Supabase
 
@@ -13,8 +13,8 @@ Sistema de gestión multi-tenant para consultorios odontológicos.
 ### 1. Verificar Node.js
 
 ```bash
-nvm use  # Lee .nvmrc y usa v20
-node --version  # Debe ser v20.x
+nvm use  # Lee .nvmrc y usa v22
+node --version  # Debe ser v22.x
 ```
 
 ### 2. Instalar dependencias

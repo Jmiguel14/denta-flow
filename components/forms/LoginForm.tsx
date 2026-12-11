@@ -7,6 +7,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '@/hooks/useAuth';
 import { loginSchema, type LoginInput } from '@/lib/auth/schemas';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Toast } from '@/components/ui/toast';
 
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
@@ -32,43 +36,23 @@ export function LoginForm({ next }: { next: string }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="text-sm font-medium">Email</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          className="rounded border border-zinc-300 px-3 py-2"
-          {...register('email')}
-        />
-        {errors.email && <p className="text-sm text-red-600">{errors.email.message}</p>}
-      </div>
+      <Field label="Email" htmlFor="email" error={errors.email?.message}>
+        <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register('email')} />
+      </Field>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="password" className="text-sm font-medium">Contraseña</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          className="rounded border border-zinc-300 px-3 py-2"
-          {...register('password')}
-        />
-        {errors.password && <p className="text-sm text-red-600">{errors.password.message}</p>}
-      </div>
+      <Field label="Contraseña" htmlFor="password" error={errors.password?.message}>
+        <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...register('password')} />
+      </Field>
 
-      {serverError && <p className="text-sm text-red-600" role="alert">{serverError}</p>}
+      {serverError && <Toast tone="error">{serverError}</Toast>}
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
-      >
+      <Button type="submit" disabled={isSubmitting} className="mt-1 w-full">
         {isSubmitting ? 'Ingresando…' : 'Iniciar sesión'}
-      </button>
+      </Button>
 
-      <p className="text-sm text-zinc-600">
+      <p className="text-center text-sm text-muted">
         ¿No tienes cuenta?{' '}
-        <Link href="/auth/register" className="underline">Regístrate</Link>
+        <Link href="/auth/register" className="font-medium text-brand underline-offset-4 hover:underline">Regístrate</Link>
       </p>
     </form>
   );
