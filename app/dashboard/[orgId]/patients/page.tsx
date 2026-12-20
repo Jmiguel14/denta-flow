@@ -47,7 +47,11 @@ async function PatientsContent({ params, searchParams }: PageProps<'/dashboard/[
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
       <PageHeader
         title="Pacientes"
-        subtitle={`${total} ${total === 1 ? 'paciente' : 'pacientes'} en el consultorio`}
+        subtitle={
+          q
+            ? `${total} ${total === 1 ? 'resultado' : 'resultados'} para “${q}”`
+            : `${total} ${total === 1 ? 'paciente' : 'pacientes'} en el consultorio`
+        }
         actions={
           <div className="flex items-center gap-2">
             {membership?.canEditPatients && (
