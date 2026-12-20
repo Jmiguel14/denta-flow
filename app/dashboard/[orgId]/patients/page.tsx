@@ -2,15 +2,16 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
-import { ChevronRight, Plus, Search, UserRound } from 'lucide-react';
+import { ChevronRight, Plus, Upload, UserRound } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { PAGE_SIZE, listPatients } from '@/lib/patients/queries';
+import { getMembership } from '@/lib/patients/access';
 import { UUID_RE } from '@/lib/patients/schema';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
+import { PatientSearch } from '@/components/patients/PatientSearch';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 export default function PatientsPage(props: PageProps<'/dashboard/[orgId]/patients'>) {
@@ -36,6 +37,7 @@ async function PatientsContent({ params, searchParams }: PageProps<'/dashboard/[
   if (!UUID_RE.test(orgId)) redirect('/dashboard/organizations');
 
   const supabase = await createClient();
+  const membership = await getMembership(orgId);
   const { patients, total } = await listPatients(supabase, orgId, q, page);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const qParam = q ? `&q=${encodeURIComponent(q)}` : '';
@@ -47,27 +49,22 @@ async function PatientsContent({ params, searchParams }: PageProps<'/dashboard/[
         title="Pacientes"
         subtitle={`${total} ${total === 1 ? 'paciente' : 'pacientes'} en el consultorio`}
         actions={
-          <Link href={newHref} className={cn(buttonVariants({ variant: 'primary' }), 'hidden md:inline-flex')}>
-            <Plus className="h-4 w-4" aria-hidden />
-            Nuevo paciente
-          </Link>
+          <div className="flex items-center gap-2">
+            {membership?.canEditPatients && (
+              <Link href={`/dashboard/${orgId}/patients/import`} className={buttonVariants({ variant: 'secondary' })}>
+                <Upload className="h-4 w-4" aria-hidden />
+                Importar
+              </Link>
+            )}
+            <Link href={newHref} className={cn(buttonVariants({ variant: 'primary' }), 'hidden md:inline-flex')}>
+              <Plus className="h-4 w-4" aria-hidden />
+              Nuevo paciente
+            </Link>
+          </div>
         }
       />
 
-      <form method="get" role="search" className="flex gap-2">
-        <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-          <Input
-            name="q"
-            type="search"
-            defaultValue={q}
-            placeholder="Buscar por nombre o teléfono"
-            aria-label="Buscar pacientes"
-            className="pl-10"
-          />
-        </div>
-        <Button type="submit" variant="secondary">Buscar</Button>
-      </form>
+      <PatientSearch defaultValue={q} />
 
       {patients.length === 0 ? (
         <EmptyState

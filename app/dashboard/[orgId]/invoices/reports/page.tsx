@@ -30,7 +30,7 @@ async function ReportsContent({ params, searchParams }: PageProps<'/dashboard/[o
   if (!UUID_RE.test(orgId)) redirect('/dashboard/organizations');
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership?.canViewFinancial) return <AccessDenied title="Reportes no disponibles" description="Los reportes financieros requieren el permiso de finanzas." />;
 
   const sp = await searchParams;
@@ -81,7 +81,7 @@ async function ReportsContent({ params, searchParams }: PageProps<'/dashboard/[o
               <tbody>
                 {report.months.map((m) => (
                   <tr key={m.month} className="border-b border-border last:border-0">
-                    <td className="py-2 capitalize text-fg">{monthLabel(m.month)}</td>
+                    <td className="py-2 text-fg">{monthLabel(m.month)}</td>
                     <td className="py-2 text-right tabular-nums text-fg">{formatUSD(m.invoiced)}</td>
                     <td className="py-2 text-right tabular-nums text-fg">{formatUSD(m.collected)}</td>
                   </tr>

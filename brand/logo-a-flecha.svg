@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" role="img" aria-label="DentaFlow">
+  <title>DentaFlow - Opción A: diente con flecha</title>
+  <g transform="translate(10,10)">
+    <path d="M50 4 C38 0 22 4 18 24 C15 42 22 56 26 72 C28 84 36 86 40 74 C43 64 46 56 50 56 C54 56 57 64 60 74 C64 86 72 84 74 72 C78 56 85 42 82 24 C78 4 62 0 50 4 Z" fill="#0f766e"/>
+    <path d="M28 40 H64 M56 32 L66 40 L56 48" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="120" y="72" font-family="Inter, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" fill="#0f172a">Denta<tspan fill="#0f766e" font-weight="400">Flow</tspan></text>
+</svg>

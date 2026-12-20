@@ -49,7 +49,7 @@ export async function createAppointment(
   const input = parsed.data;
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership) return { error: 'No perteneces a este consultorio' };
 
   const { data, error } = await supabase
@@ -82,7 +82,7 @@ export async function updateAppointment(
   const input = parsed.data;
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership) return { error: 'No perteneces a este consultorio' };
 
   const { data, error } = await supabase
@@ -121,7 +121,7 @@ export async function saveAppointmentRecord(
   if (!parsed.success) return { error: firstIssue(parsed.error) };
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership) return { error: 'No perteneces a este consultorio' };
 
   const { data, error } = await supabase

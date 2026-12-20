@@ -26,7 +26,7 @@ export async function createPatient(orgId: string, input: PatientInput): Promise
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership) return { ok: false, error: 'No perteneces a este consultorio' };
 
   const { data, error } = await supabase
@@ -49,7 +49,7 @@ export async function updatePatient(orgId: string, patientId: string, input: Pat
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership?.canEditPatients) return { ok: false, error: FORBIDDEN_EDIT };
 
   // RLS filtra la actualización: si no hay fila devuelta, no se permitió o no existe.
@@ -77,7 +77,7 @@ export async function addHistoryNote(orgId: string, patientId: string, input: { 
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership) return { ok: false, error: 'No perteneces a este consultorio' };
 
   const { error } = await supabase.from('patient_history').insert({
@@ -101,7 +101,7 @@ export async function createTreatment(orgId: string, patientId: string, input: T
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership?.canEditPatients) return { ok: false, error: FORBIDDEN_EDIT };
 
   const { data, error } = await supabase
@@ -139,7 +139,7 @@ export async function updateTreatment(
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership?.canEditPatients) return { ok: false, error: FORBIDDEN_EDIT };
 
   const { data, error } = await supabase
@@ -167,7 +167,7 @@ export async function registerSession(orgId: string, patientId: string, treatmen
   }
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership?.canEditPatients) return { ok: false, error: FORBIDDEN_EDIT };
 
   const { data: current } = await supabase

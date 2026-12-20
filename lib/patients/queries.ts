@@ -3,13 +3,23 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export const PAGE_SIZE = 20;
 
 // Cada palabra debe coincidir con nombre, apellido o teléfono.
-// Se quitan caracteres con significado en el filtro de PostgREST.
+// Se quitan caracteres con significado en LIKE. La comparación ignora mayúsculas y tildes,
+// igual que search_text en la base (migración 010).
 export function searchTerms(q: string) {
   return q
     .split(/\s+/)
     .map((t) => t.replace(/[%_*,()\\]/g, ''))
+    .map(normalizeSearchText)
     .filter(Boolean)
     .slice(0, 5);
+}
+
+export function normalizeSearchText(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 }
 
 export async function listPatients(supabase: SupabaseClient, orgId: string, q: string, page: number) {
@@ -23,9 +33,7 @@ export async function listPatients(supabase: SupabaseClient, orgId: string, q: s
     .range(from, from + PAGE_SIZE - 1);
 
   for (const term of searchTerms(q)) {
-    query = query.or(
-      `first_name.ilike.%${term}%,last_name.ilike.%${term}%,phone.ilike.%${term}%`
-    );
+    query = query.ilike('search_text', `%${term}%`);
   }
 
   const { data, count, error } = await query;

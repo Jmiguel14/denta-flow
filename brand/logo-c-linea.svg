@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" role="img" aria-label="DentaFlow">
+  <title>DentaFlow - Opción C: línea continua</title>
+  <path d="M40 18 C22 14 10 28 12 48 C14 66 20 80 24 96 C27 106 36 106 39 94 C42 84 44 76 50 76 C56 76 58 84 61 94 C64 106 73 106 76 96 C80 80 86 66 88 48 C90 28 78 14 60 18" fill="none" stroke="#0f766e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M88 58 C110 58 120 42 140 42 C160 42 170 74 190 74 H210" fill="none" stroke="#5eead4" stroke-width="6" stroke-linecap="round"/>
+  <text x="232" y="82" font-family="Inter, Helvetica, Arial, sans-serif" font-size="40" font-weight="600" fill="#0f172a">DentaFlow</text>
+</svg>

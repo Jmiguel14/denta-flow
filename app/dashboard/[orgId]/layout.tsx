@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { getMembership } from '@/lib/patients/access';
 import { SignOutButton } from '@/components/layout/SignOutButton';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { OrgNav } from '@/components/layout/OrgNav';
@@ -10,7 +10,7 @@ import { OrgNav } from '@/components/layout/OrgNav';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Valida que el usuario pertenezca al consultorio de la URL.
-// RLS hace que la consulta devuelva vacío si no es miembro.
+// La membresía viene de lib/patients/access (RLS también filtra cada consulta).
 export default function OrganizationLayout({ children, params }: LayoutProps<'/dashboard/[orgId]'>) {
   return (
     <Suspense fallback={<div className="p-6 text-sm text-muted">Cargando…</div>}>
@@ -31,14 +31,10 @@ async function OrganizationShell({
 
   if (!UUID_RE.test(orgId)) redirect('/dashboard/organizations');
 
-  const supabase = await createClient();
-  const { data: org } = await supabase
-    .from('organizations')
-    .select('id, name')
-    .eq('id', orgId)
-    .maybeSingle();
-
-  if (!org) redirect('/dashboard/organizations');
+  // Misma membresía que usan las páginas: una sola consulta por petición (cache).
+  const membership = await getMembership(orgId);
+  if (!membership) redirect('/dashboard/organizations');
+  const org = { id: orgId, name: membership.organizationName };
 
   return (
     <div className="flex min-h-dvh">

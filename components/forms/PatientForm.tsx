@@ -20,6 +20,8 @@ type Props = {
 const EMPTY: PatientInput = {
   first_name: '',
   last_name: '',
+  document_type: 'sin_documento',
+  document_number: '',
   email: '',
   phone: '',
   date_of_birth: '',
@@ -81,6 +83,20 @@ export function PatientForm({ orgId, patientId, defaultValues, onCancelHref }: P
             <option value="M">Masculino</option>
             <option value="Other">Otro</option>
           </Select>
+        </Field>
+      </fieldset>
+
+      <fieldset className="grid gap-4 sm:grid-cols-2">
+        <legend className="mb-1 text-sm font-semibold text-fg sm:col-span-2">Documento de identidad</legend>
+        <Field label="Tipo de documento" htmlFor="document_type" error={errors.document_type?.message}>
+          <Select id="document_type" {...register('document_type')}>
+            <option value="cedula">Cédula</option>
+            <option value="pasaporte">Pasaporte</option>
+            <option value="sin_documento">Sin documento</option>
+          </Select>
+        </Field>
+        <Field label="Número de documento" htmlFor="document_number" error={errors.document_number?.message}>
+          <Input id="document_number" inputMode="text" autoComplete="off" aria-invalid={!!errors.document_number} {...register('document_number')} />
         </Field>
       </fieldset>
 

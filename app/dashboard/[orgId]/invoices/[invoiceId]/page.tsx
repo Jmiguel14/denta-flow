@@ -35,7 +35,7 @@ async function InvoiceDetailContent({ params }: PageProps<'/dashboard/[orgId]/in
   if (!UUID_RE.test(invoiceId)) notFound();
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership?.canViewFinancial) return <AccessDenied />;
 
   const invoice = await getInvoice(supabase, orgId, invoiceId);

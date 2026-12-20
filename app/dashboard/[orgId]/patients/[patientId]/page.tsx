@@ -44,7 +44,7 @@ async function PatientDetailContent({ params }: PageProps<'/dashboard/[orgId]/pa
   if (!UUID_RE.test(orgId) || !UUID_RE.test(patientId)) redirect('/dashboard/organizations');
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership) redirect('/dashboard/organizations');
 
   const { data: patient } = await supabase

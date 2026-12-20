@@ -23,7 +23,7 @@ type Access = { ok: true; supabase: SupabaseClient; userId: string } | { ok: fal
 async function financialAccess(orgId: string): Promise<Access> {
   if (!UUID_RE.test(orgId)) return { ok: false, error: 'Consultorio inválido' };
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership) return { ok: false, error: 'No perteneces a este consultorio' };
   if (!membership.canViewFinancial) return { ok: false, error: 'No tienes permiso para gestionar facturas y pagos' };
   return { ok: true, supabase, userId: membership.userId };
@@ -33,7 +33,7 @@ async function financialAccess(orgId: string): Promise<Access> {
 async function catalogAccess(orgId: string): Promise<Access> {
   if (!UUID_RE.test(orgId)) return { ok: false, error: 'Consultorio inválido' };
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership) return { ok: false, error: 'No perteneces a este consultorio' };
   if (!membership.canManageUsers) return { ok: false, error: 'Solo quien administra el equipo puede cambiar el catálogo' };
   return { ok: true, supabase, userId: membership.userId };

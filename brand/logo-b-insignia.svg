@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" role="img" aria-label="DentaFlow">
+  <title>DentaFlow - Opción B: insignia</title>
+  <g transform="translate(6,6)">
+    <rect width="108" height="108" rx="26" fill="#0f766e"/>
+    <path d="M54 20 C42 16 30 20 28 36 C26 50 32 62 35 76 C36 84 42 85 45 76 C48 68 50 62 54 62 C58 62 60 68 63 76 C66 85 72 84 73 76 C76 62 82 50 80 36 C78 20 66 16 54 20 Z" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="54" cy="44" r="6" fill="#5eead4"/>
+  </g>
+  <text x="130" y="74" font-family="Inter, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#0f172a">DentaFlow</text>
+</svg>

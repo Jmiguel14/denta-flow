@@ -12,7 +12,7 @@ export async function GET(request: Request, { params }: Context) {
   if (!UUID_RE.test(orgId)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
   const url = new URL(request.url);
@@ -30,7 +30,7 @@ export async function POST(request: Request, { params }: Context) {
   if (!UUID_RE.test(orgId)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
   const body = await request.json().catch(() => null);

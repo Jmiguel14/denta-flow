@@ -22,7 +22,7 @@ async function EditPatientContent({ params }: PageProps<'/dashboard/[orgId]/pati
   if (!UUID_RE.test(orgId) || !UUID_RE.test(patientId)) redirect('/dashboard/organizations');
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership) redirect('/dashboard/organizations');
 
   if (!membership.canEditPatients) {
@@ -45,6 +45,8 @@ async function EditPatientContent({ params }: PageProps<'/dashboard/[orgId]/pati
   const values: PatientInput = {
     first_name: patient.first_name,
     last_name: patient.last_name,
+    document_type: patient.document_type,
+    document_number: patient.document_number ?? '',
     email: patient.email ?? '',
     phone: patient.phone ?? '',
     date_of_birth: patient.date_of_birth ?? '',

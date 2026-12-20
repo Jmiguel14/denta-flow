@@ -29,7 +29,9 @@ function monthKeys(fromDate: string, toDate: string) {
 
 export function monthLabel(key: string) {
   const [y, m] = key.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('es-EC', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const label = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('es-EC', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  // Solo la primera letra en mayúscula ("Diciembre de 2026"), sin capitalizar cada palabra.
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 // Reporte del rango [fromDate, toDate] (fechas AAAA-MM-DD, incluidas), en la zona del consultorio.

@@ -37,7 +37,7 @@ async function InvoicesContent({ params }: PageProps<'/dashboard/[orgId]/invoice
   if (!UUID_RE.test(orgId)) redirect('/dashboard/organizations');
 
   const supabase = await createClient();
-  const membership = await getMembership(supabase, orgId);
+  const membership = await getMembership(orgId);
   if (!membership?.canViewFinancial) return <AccessDenied />;
 
   const rows = await listInvoices(supabase, orgId);
