@@ -13,6 +13,8 @@ import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/input';
 import { Toast } from '@/components/ui/toast';
 import { ROLES } from '@/lib/roles/defaults';
+import { getPlanUsage, isMemberLimitReached } from '@/lib/plans/usage';
+import { PlanUsageNotice } from '@/components/plans/PlanUsageNotice';
 
 
 
@@ -30,6 +32,7 @@ async function TeamContent({ params, searchParams }: PageProps<'/dashboard/[orgI
   const { error: errorMessage, notice } = await searchParams;
 
   const supabase = await createClient();
+  const usage = await getPlanUsage(orgId);
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -173,15 +176,19 @@ async function TeamContent({ params, searchParams }: PageProps<'/dashboard/[orgI
             )}
           </section>
 
-          <Card>
-            <CardHeader>
-              <h2 className="text-lg font-semibold text-fg">Invitar miembro</h2>
-              <p className="text-sm text-muted">Enviaremos un correo con el enlace para unirse.</p>
-            </CardHeader>
-            <CardContent>
-              <InviteMemberForm action={inviteMember.bind(null, orgId)} />
-            </CardContent>
-          </Card>
+          {usage && <PlanUsageNotice usage={usage} orgName={org?.name ?? ''} kind="members" />}
+
+          {isMemberLimitReached(usage) ? null : (
+            <Card>
+              <CardHeader>
+                <h2 className="text-lg font-semibold text-fg">Invitar miembro</h2>
+                <p className="text-sm text-muted">Enviaremos un correo con el enlace para unirse.</p>
+              </CardHeader>
+              <CardContent>
+                <InviteMemberForm action={inviteMember.bind(null, orgId)} />
+              </CardContent>
+            </Card>
+          )}
         </>
       )}
     </div>

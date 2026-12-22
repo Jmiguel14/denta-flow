@@ -13,6 +13,8 @@ import { buttonVariants } from '@/components/ui/button';
 import { PatientSearch } from '@/components/patients/PatientSearch';
 import { EmptyState } from '@/components/ui/empty-state';
 import { cn } from '@/lib/utils';
+import { getPlanUsage, isPatientLimitReached } from '@/lib/plans/usage';
+import { PlanUsageNotice } from '@/components/plans/PlanUsageNotice';
 
 export default function PatientsPage(props: PageProps<'/dashboard/[orgId]/patients'>) {
   return (
@@ -38,6 +40,8 @@ async function PatientsContent({ params, searchParams }: PageProps<'/dashboard/[
 
   const supabase = await createClient();
   const membership = await getMembership(orgId);
+  const usage = await getPlanUsage(orgId);
+  const atLimit = isPatientLimitReached(usage);
   const { patients, total } = await listPatients(supabase, orgId, q, page);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const qParam = q ? `&q=${encodeURIComponent(q)}` : '';
@@ -54,19 +58,34 @@ async function PatientsContent({ params, searchParams }: PageProps<'/dashboard/[
         }
         actions={
           <div className="flex items-center gap-2">
-            {membership?.canEditPatients && (
-              <Link href={`/dashboard/${orgId}/patients/import`} className={buttonVariants({ variant: 'secondary' })}>
-                <Upload className="h-4 w-4" aria-hidden />
-                Importar
+            {membership?.canEditPatients &&
+              (atLimit ? (
+                <span aria-disabled="true" className={cn(buttonVariants({ variant: 'secondary' }), 'pointer-events-none opacity-50')}>
+                  <Upload className="h-4 w-4" aria-hidden />
+                  Importar
+                </span>
+              ) : (
+                <Link href={`/dashboard/${orgId}/patients/import`} className={buttonVariants({ variant: 'secondary' })}>
+                  <Upload className="h-4 w-4" aria-hidden />
+                  Importar
+                </Link>
+              ))}
+            {atLimit ? (
+              <span aria-disabled="true" className={cn(buttonVariants({ variant: 'primary' }), 'pointer-events-none hidden opacity-50 md:inline-flex')}>
+                <Plus className="h-4 w-4" aria-hidden />
+                Nuevo paciente
+              </span>
+            ) : (
+              <Link href={newHref} className={cn(buttonVariants({ variant: 'primary' }), 'hidden md:inline-flex')}>
+                <Plus className="h-4 w-4" aria-hidden />
+                Nuevo paciente
               </Link>
             )}
-            <Link href={newHref} className={cn(buttonVariants({ variant: 'primary' }), 'hidden md:inline-flex')}>
-              <Plus className="h-4 w-4" aria-hidden />
-              Nuevo paciente
-            </Link>
           </div>
         }
       />
+
+      {usage && <PlanUsageNotice usage={usage} orgName={membership?.organizationName ?? ''} kind="patients" />}
 
       <PatientSearch defaultValue={q} />
 

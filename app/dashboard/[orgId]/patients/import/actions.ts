@@ -6,6 +6,7 @@ import { getMembership } from '@/lib/patients/access';
 import { UUID_RE } from '@/lib/patients/schema';
 import { IMPORT_MAX_BYTES, parsePatientImport, type ImportRow, type RowError } from '@/lib/patients/import-schema';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isPlanLimitError, planLimitMessage } from '@/lib/plans/limits';
 
 const FORBIDDEN_EDIT = 'No tienes permiso para editar pacientes';
 
@@ -142,6 +143,7 @@ export async function commitPatientImport(orgId: string, fileName: string, csvTe
     p_rows: payload,
   });
   if (error) {
+    if (isPlanLimitError(error)) return { ok: false, error: planLimitMessage(error.hint) };
     console.error('[patients] import failed', error.code, error.message);
     if (error.code === '23505') {
       return { ok: false, error: 'Algún documento ya fue registrado. Vuelve a subir el archivo para revisarlo.' };

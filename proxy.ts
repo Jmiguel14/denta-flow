@@ -49,6 +49,14 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  // Con sesión, la landing no aplica: el usuario va directo a su panel.
+  if (user && pathname === '/') {
+    const dashboardUrl = request.nextUrl.clone();
+    dashboardUrl.pathname = '/dashboard';
+    dashboardUrl.search = '';
+    return NextResponse.redirect(dashboardUrl);
+  }
+
   if (user && (pathname === '/auth/login' || pathname === '/auth/register')) {
     const dashboardUrl = request.nextUrl.clone();
     dashboardUrl.pathname = '/dashboard';
@@ -60,5 +68,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/auth/login', '/auth/register', '/auth/set-password'],
+  matcher: ['/', '/dashboard/:path*', '/auth/login', '/auth/register', '/auth/set-password'],
 };

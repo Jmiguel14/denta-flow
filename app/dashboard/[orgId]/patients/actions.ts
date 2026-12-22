@@ -11,6 +11,7 @@ import {
   type PatientInput,
   type TreatmentInput,
 } from '@/lib/patients/schema';
+import { isPlanLimitError, planLimitMessage } from '@/lib/plans/limits';
 
 export type ActionResult = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -35,6 +36,7 @@ export async function createPatient(orgId: string, input: PatientInput): Promise
     .select('id')
     .single();
   if (error) {
+    if (isPlanLimitError(error)) return { ok: false, error: planLimitMessage(error.hint) };
     console.error('[patients] insert failed', error.message);
     return { ok: false, error: 'No se pudo guardar el paciente' };
   }

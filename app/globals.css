@@ -140,3 +140,12 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Logo: variante clara (navy) y oscura (texto claro), según el tema activo. */
+.brand-logo-dark { display: none; }
+:root[data-theme="dark"] .brand-logo-light { display: none; }
+:root[data-theme="dark"] .brand-logo-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-logo-light { display: none; }
+  :root:not([data-theme="light"]) .brand-logo-dark { display: block; }
+}

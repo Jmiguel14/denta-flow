@@ -6,6 +6,7 @@ import { getMembership } from '@/lib/patients/access';
 import { SignOutButton } from '@/components/layout/SignOutButton';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { OrgNav } from '@/components/layout/OrgNav';
+import { BrandIcon, BrandLogo } from '@/components/brand/BrandLogo';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -40,8 +41,7 @@ async function OrganizationShell({
     <div className="flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-surface md:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-border px-5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-brand-fg">D</span>
-          <span className="font-semibold text-fg">DentaFlow</span>
+          <BrandLogo className="h-8 w-auto" />
         </div>
         <OrgNav orgId={org.id} variant="sidebar" />
         <div className="mt-auto flex flex-col gap-3 border-t border-border p-3">
@@ -58,9 +58,8 @@ async function OrganizationShell({
           style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
         >
           <div className="flex h-16 min-w-0 items-center gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand text-sm font-bold text-brand-fg md:hidden">D</span>
+            <BrandIcon className="h-8 w-8 shrink-0 md:hidden" />
             <div className="min-w-0">
-              <p className="truncate text-xs text-muted md:hidden">DentaFlow</p>
               <p className="truncate font-semibold text-fg">{org.name}</p>
             </div>
           </div>

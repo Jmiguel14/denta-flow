@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getMembership } from '@/lib/patients/access';
 import { PAGE_SIZE, listPatients } from '@/lib/patients/queries';
 import { UUID_RE, patientSchema } from '@/lib/patients/schema';
+import { isPlanLimitError, planLimitMessage } from '@/lib/plans/limits';
 
 type Context = { params: Promise<{ orgId: string }> };
 
@@ -44,6 +45,9 @@ export async function POST(request: Request, { params }: Context) {
     .insert({ ...parsed.data, organization_id: orgId })
     .select('*')
     .single();
+  if (isPlanLimitError(error)) {
+    return NextResponse.json({ error: 'plan_limit_reached', message: planLimitMessage(error?.hint) }, { status: 409 });
+  }
   if (error) return NextResponse.json({ error: 'Could not create patient' }, { status: 500 });
 
   return NextResponse.json({ data }, { status: 201 });
