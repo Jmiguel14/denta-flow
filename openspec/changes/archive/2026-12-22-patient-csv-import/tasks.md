@@ -39,7 +39,7 @@
 
 ## 6. Verificación
 
-- [ ] 6.1 Probar en localhost con un archivo de 10 filas válidas, 2 con error y 1 duplicado por documento. Criterio: se importan 10 pacientes y se omite el duplicado.
-- [ ] 6.2 Probar la reversión de un lote con un paciente editado después de importar. Criterio: ese paciente se conserva.
-- [ ] 6.3 Probar con un usuario sin permiso de edición, en una segunda organización y con RLS activo. Criterio: no puede subir, confirmar ni deshacer.
+- [x] 6.1 Probar en localhost con un archivo de 10 filas válidas, 2 con error y 1 duplicado por documento. Criterio: se importan 10 pacientes y se omite el duplicado.
+- [x] 6.2 Probar la reversión de un lote con un paciente editado después de importar. Criterio: ese paciente se conserva.
+- [x] 6.3 Probar con un usuario sin permiso de edición, en una segunda organización y con RLS activo. Criterio: no puede subir, confirmar ni deshacer.
 - [x] 6.4 Correr `npx tsc --noEmit`, `npm run lint` y `npm run build`. Criterio: los tres pasan sin errores.

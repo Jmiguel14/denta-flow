@@ -1,3 +1,5 @@
+> **Estado: reemplazada.** La carga de pacientes desde CSV se resolvió dentro de la app con `patient-csv-import` (permisos de usuario, vista previa y deshacer), así que no hace falta el script de service role descrito aquí. Queda pendiente solo confirmar las columnas del CSV real del cliente (tarea 1.1), cuando lo entregue.
+
 ## Por qué
 El consultorio tiene pacientes y citas históricas que deben cargarse para que la agenda y el historial estén completos desde el primer día.
 
