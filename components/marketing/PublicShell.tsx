@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BrandLogo } from '@/components/brand/BrandLogo';
@@ -25,6 +26,8 @@ export function PublicShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="flex-1">{children}</main>
+      {/* Analítica solo en páginas públicas: el panel no se mide. */}
+      <Analytics />
 
       <footer className="border-t border-border bg-surface">
         <div
