@@ -8,3 +8,6 @@ export const WHATSAPP_DISPLAY = '098 818 5518';
 export const DEMO_MESSAGE = 'Hola, quiero una demo de DentaFlow';
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(DEMO_MESSAGE)}`;
 export const LEGAL_UPDATED = '22 de diciembre de 2026';
+
+// Video demo publicado en YouTube (ID del enlace youtu.be/<id>).
+export const DEMO_VIDEO_ID = 'VCatobRQ52w';

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { DemoVideo } from '@/components/marketing/DemoVideo';
 import { PublicShell } from '@/components/marketing/PublicShell';
 import { CONTACT_EMAIL, DEMO_MESSAGE, SITE_NAME, SITE_URL, WHATSAPP_URL } from '@/lib/site';
 
@@ -98,12 +99,7 @@ export default function Home() {
       <section aria-label="Video demo" className="mx-auto max-w-5xl px-4 pb-16 sm:px-6"
         style={{ paddingLeft: 'max(16px, env(safe-area-inset-left, 0px))', paddingRight: 'max(16px, env(safe-area-inset-right, 0px))' }}
       >
-        <div className="flex aspect-video w-full max-w-full items-center justify-center rounded-2xl border border-border bg-surface-2 text-center">
-          <div className="flex flex-col items-center gap-2 p-6">
-            <p className="font-medium">Video demo próximamente</p>
-            <p className="text-sm text-muted">Mientras tanto, pide una demo por WhatsApp.</p>
-          </div>
-        </div>
+        <DemoVideo />
       </section>
 
       <section id="funciones" className="mx-auto max-w-5xl scroll-mt-20 px-4 pb-16 sm:px-6"
